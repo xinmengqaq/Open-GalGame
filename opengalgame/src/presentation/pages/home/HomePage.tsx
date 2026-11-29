@@ -81,7 +81,7 @@ export function HomePage({
         <div className={styles.brand}>
           <img className={styles.mark} src={brandMark} alt="" />
           <span>
-            OPENGALGAME <small>／ 想象力开场</small>
+            GALGASEL CANVAS <small>／ 想象力开场</small>
           </span>
         </div>
         <div className={styles.headerRight}>

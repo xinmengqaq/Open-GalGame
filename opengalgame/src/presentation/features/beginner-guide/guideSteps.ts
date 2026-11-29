@@ -119,8 +119,7 @@ export type GuideArrangeBeat = {
 
 /**
  * 第 4 步六拍：开场、短音效、换景、两人物状态、音乐、提示词收尾。
- * 文案与[实施计划](../../../../../docs/新手指引/逐项编排与玻璃界面实施计划.md)
- * 的「每一拍放什么」对应；卡片由用户选择，教程不指定具体素材。
+ * 每一拍都要求真实卡片、连线和关系命名；卡片由用户选择，教程不指定具体素材。
  */
 export const GUIDE_ARRANGE_BEATS: readonly GuideArrangeBeat[] = [
   {

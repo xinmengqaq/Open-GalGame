@@ -1,5 +1,5 @@
 appId: xyz.opengalgame.app
-productName: opengalgame
+productName: Galgasel Canvas
 directories:
   buildResources: build
 publish:
@@ -31,7 +31,7 @@ extraResources:
   - from: ../vendor/md-blockkit/LICENSE
     to: licenses/md-blockkit-LICENSE.txt
 win:
-  executableName: opengalgame
+  executableName: Galgasel Canvas
   icon: build/icon.ico
   target:
     - target: nsis

@@ -1,6 +1,6 @@
 {
-  "name": "opengalgame",
-  "version": "0.3.0",
+  "name": "galgasel-canvas",
+  "version": "0.3.1",
   "description": "本地优先的 Galgame 桌面创作工具",
   "license": "Apache-2.0",
   "repository": {

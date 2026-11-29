@@ -19,7 +19,7 @@ function createWindow(): void {
     width: 1280,
     height: 800,
     show: false,
-    title: 'opengalgame',
+    title: 'Galgasel Canvas',
     autoHideMenuBar: true,
     icon,
     webPreferences: {

@@ -1,21 +1,23 @@
 <p align="center">
-  <img src="assets/icon.png" width="112" height="112" alt="OpenGalgame">
+  <img src="assets/icon.png" width="112" height="112" alt="Easel GalGame Canvas">
 </p>
 
-<h1 align="center">OpenGalgame</h1>
+<h1 align="center">Easel GalGame Canvas</h1>
 
-<p align="center"><strong>画布式编辑 + AI 生成，基于 <a href="https://github.com/OpenWebGAL/WebGAL">WebGAL</a> 引擎的 Galgame 创作产品。</strong></p>
+<p align="center"><strong>Galgasel Canvas</strong></p>
+
+<p align="center">画布式编辑 + AI 生成，基于 <a href="https://github.com/OpenWebGAL/WebGAL">WebGAL</a> 引擎的 Galgame 创作产品。</p>
 
 <p align="center">把心动写成可以选择的故事。</p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-7c5cff">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.1-7c5cff">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows-0078D4">
   <img alt="Electron" src="https://img.shields.io/badge/Electron-39-47848F?logo=electron&logoColor=white">
   <img alt="WebGAL" src="https://img.shields.io/badge/WebGAL-4.6.5-9b5de5">
 </p>
 
-OpenGalgame 是一款本地优先、基于 [WebGAL](https://github.com/OpenWebGAL/WebGAL) 引擎的 AI Galgame（视觉小说）创作工具。你可以像摆卡片一样，在画布上整理角色、设定、素材和灵感，让 AI 根据这些内容生成 WebGAL 场景候选；候选经你审阅并接受后才会写入正式作品。写完当场就能试玩、微调台词，最后直接打包成独立运行的 Windows 游戏。
+Galgasel Canvas 是一款本地优先、基于 [WebGAL](https://github.com/OpenWebGAL/WebGAL) 引擎的 AI Galgame（视觉小说）创作工具。你可以像摆卡片一样，在画布上整理角色、设定、素材和灵感，让 AI 根据这些内容生成 WebGAL 场景候选；候选经你审阅并接受后才会写入正式作品。写完当场就能试玩、微调台词，最后直接打包成独立运行的 Windows 游戏。
 
 ## 目录
 
@@ -51,7 +53,7 @@ OpenGalgame 是一款本地优先、基于 [WebGAL](https://github.com/OpenWebGA
 
 ```mermaid
 flowchart TB
-  Root["OpenGalgame"]
+  Root["Galgasel Canvas"]
   Root --> A["作品管理<br/>新建、导入、项目页"]
   Root --> B["工作台"]
   Root --> C["预览页<br/>试玩与台词微调"]
@@ -63,7 +65,7 @@ flowchart TB
   B --> B4["作品历史<br/>提交与回滚"]
 ```
 
-整个过程里，模型请求只发往你配置的服务，WebGAL 也在本机运行；最后导出的游戏完全独立，不再依赖 OpenGalgame。
+整个过程里，模型请求只发往你配置的服务，WebGAL 也在本机运行；最后导出的游戏完全独立，不再依赖 Galgasel Canvas。
 
 ## 一次完整的创作
 
@@ -76,7 +78,7 @@ flowchart TB
 
 ## 分层架构
 
-前面的入口、创作能力和预览体验，底层都按下面的分层落到本机数据和外部依赖上。OpenGalgame 是一个模块化的桌面应用，不靠云端账号，也不搭自建服务器。作品以普通文件的形式存在你本地，应用只是围绕这些文件帮你做编排、生成、预览和导出。
+前面的入口、创作能力和预览体验，底层都按下面的分层落到本机数据和外部依赖上。Galgasel Canvas 是一个模块化的桌面应用，不靠云端账号，也不搭自建服务器。作品以普通文件的形式存在你本地，应用只是围绕这些文件帮你做编排、生成、预览和导出。
 
 
 | 层         | 做什么                                                               |
@@ -93,7 +95,7 @@ flowchart TB
 
 ## 当前版本
 
-目前的 `0.3.0` 版本基于 Pi Agent Core 生成单场景，直接沿用你在设置中心里配好的模型，不用另外折腾账号；同时内置了八步新手引导、应用内更新和统一的外观与连接设置。具体的版本变化可以看[更新日志](docs/更新日志.md)。
+目前的 `0.3.1` 版本基于 Pi Agent Core 生成单场景，直接沿用你在设置中心里配好的模型，不用另外折腾账号；同时内置了八步新手引导、应用内更新和统一的外观与连接设置。具体的版本变化可以看[更新日志](docs/更新日志.md)。
 
 
 | 已经可用                                     | 尚未提供                       |
@@ -123,7 +125,7 @@ flowchart TB
 
 先去「AI 历史」里点一下「重新核对」。有时候工作台没收到确认回执，但分支其实已经建好了；找到它直接从那里继续就行，不用重复再建一条。
 
-**导出的游戏还需要 OpenGalgame 吗？**
+**导出的游戏还需要 Galgasel Canvas 吗？**
 
 不需要。导出包里已经把 WebGAL 引擎、当前场景脚本和引用到的素材都打在一起了，拿去就能独立运行。
 
