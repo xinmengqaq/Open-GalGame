@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe3">
+  <title>Galgasel Canvas — 先把一场戏摆上画布。</title>
+  <meta name="description" content="Galgasel Canvas 是个 Windows 桌面创作台：把角色、场景、台词和音乐卡片摆到画布上，连好关系，再交给 AI 写成可试玩的 WebGAL 剧本。免费使用，不用登录。">
+  <link rel="icon" href="assets/brand/logo-mark-160.webp" type="image/webp">
+  <link rel="preload" href="assets/fonts/SmileySans-Oblique.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    /* Paint the first frame in the hidden intro state, then let script.js reveal it. */
+    document.documentElement.classList.add('js');
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.setTimeout(function () {
+      if (!document.documentElement.hasAttribute('data-intro-ready')) {
+        document.documentElement.classList.remove('js');
+      }
+    }, 3000);
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <noscript>
+    <style>
+      .faq-a { grid-template-rows: 1fr; }
+      .faq-plus { display: none; }
+      .fi-tabs { display: none; }
+      .fi-shell { display: block; }
+      .fi-panel[hidden] { display: grid !important; }
+      .fi-panel + .fi-panel { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--line); }
+    </style>
+  </noscript>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="pointer.js" defer></script>
+</head>
+<body>
+  <div class="page" id="top">
+    <header class="site-head glass">
+      <a class="brand" href="#top" aria-label="Galgasel Canvas 首页">
+        <span class="brand-mark">
+          <img src="assets/brand/logo-mark-160.webp" alt="" width="32" height="32">
+        </span>
+        <span class="brand-name">GALGASEL CANVAS</span>
+      </a>
+
+      <nav class="nav" aria-label="站内导航">
+        <a href="#act-arrange">特性</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener">更新日志</a>
+      </nav>
+
+      <div class="head-actions">
+        <a class="head-github" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas" target="_blank" rel="noopener" aria-label="打开 Galgasel Canvas 的 GitHub 仓库" title="GitHub 仓库">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+
+        <a class="btn btn-primary btn-head" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 20h14"/></svg>
+          </span>
+          <span class="btn-label-full">下载 Windows 版</span>
+          <span class="btn-label-short">下载</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="main">
+    <div class="first-screen">
+      <section class="hero">
+      <section class="copy" aria-labelledby="hero-title">
+        <p class="eyebrow"><span class="eyebrow-brand">GALGASEL CANVAS</span> <span class="eyebrow-dot" aria-hidden="true">·</span> 画布式 Galgame 创作台</p>
+
+        <h1 id="hero-title">
+          <span class="line">故事不用硬写，</span>
+          <span class="line line-accent">先<span class="accent">摆</span>出来。
+            <svg class="brush" viewBox="0 0 620 34" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <filter id="brushRough" x="-4%" y="-30%" width="108%" height="160%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.018 0.14" numOctaves="2" seed="8" result="noise"/>
+                  <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <linearGradient id="brushGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#c97f84" stop-opacity=".16"/>
+                  <stop offset=".16" stop-color="#d4888c" stop-opacity=".92"/>
+                  <stop offset=".72" stop-color="#c57b82" stop-opacity=".8"/>
+                  <stop offset="1" stop-color="#c57b82" stop-opacity=".1"/>
+                </linearGradient>
+              </defs>
+              <path d="M4 18 C 120 4 300 3 616 12 C 468 26 246 34 4 30 Z" fill="url(#brushGrad)" filter="url(#brushRough)"/>
+              <path d="M18 28 C 190 20 410 19 566 25" fill="none" stroke="#c57b82" stroke-opacity=".46" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+
+        <p class="lead">把角色、场景和台词在画布上放好。<br>AI 顺着连线读懂这一幕，直接出可玩剧本。</p>
+
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener">
+            下载 Windows 版
+          </a>
+          <a class="flow-link" href="#act-arrange">
+            看看怎么用
+          </a>
+        </div>
+
+        <p class="meta">免费 · 本地运行 · 无需登录</p>
+      </section>
+
+      <section class="collage" aria-label="画布上的角色、场景与台词卡片">
+        <svg class="orbit" viewBox="0 0 620 520" aria-hidden="true">
+          <ellipse cx="306" cy="252" rx="290" ry="218" transform="rotate(-8 306 252)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="7 11" stroke-linecap="round"/>
+          <path d="M48 480 C 188 530 438 520 586 448" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 10" stroke-linecap="round" opacity=".7"/>
+        </svg>
+
+        <svg class="rays rays-a" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="#d4888c" stroke-width="3" stroke-linecap="round" opacity=".7">
+            <path d="M9 31 23 27"/>
+            <path d="M17 16 28 25"/>
+            <path d="M31 8 34 21"/>
+          </g>
+        </svg>
+
+        <svg class="rays rays-b" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="#d4888c" stroke-width="3" stroke-linecap="round" opacity=".62">
+            <path d="M9 31 23 27"/>
+            <path d="M17 16 28 25"/>
+            <path d="M31 8 34 21"/>
+          </g>
+        </svg>
+
+        <svg class="spark spark-a" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.5 C13 8 15.5 10.5 22.5 12 C15.5 13.5 13 16 12 22.5 C11 16 8.5 13.5 1.5 12 C8.5 10.5 11 8 12 1.5 Z" fill="currentColor"/>
+        </svg>
+
+        <article class="shot shot-hero" data-depth="14">
+          <div class="shot-card">
+            <div class="shot-media">
+              <img class="shot-bg" src="assets/art/castle-sky.svg" alt="">
+              <span class="char-glow" aria-hidden="true"></span>
+              <img class="char" src="assets/brand/hero-character.webp" alt="紫发魔女角色立绘" width="1000" height="1000">
+            </div>
+          </div>
+        </article>
+
+        <article class="shot shot-scene" data-depth="8">
+          <div class="shot-card">
+            <div class="shot-media">
+              <img src="assets/art/rooftop.svg" alt="暮色中的城市天台，栏杆外是亮起灯光的城市">
+            </div>
+          </div>
+        </article>
+
+        <article class="shot shot-dialog" data-depth="18">
+          <div class="shot-card">
+            <div class="shot-media">
+              <img src="assets/art/twilight.svg" alt="黄昏路灯下的林间小路">
+              <div class="bubble" role="note">
+                <span>……你</span>
+                <strong>愿意和我一起吗？</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+      </section>
+
+    <section class="features glass rise-panel" id="features" aria-labelledby="features-title">
+      <h2 class="sr-only" id="features-title">画布式创作的三个步骤</h2>
+      <ul class="feature-list">
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="15" width="22" height="27" rx="4" transform="rotate(-8 20 28.5)"/>
+              <rect x="19" y="10" width="21" height="27" rx="4" transform="rotate(5 29.5 23.5)"/>
+              <path d="M10 7 12 12 17 14 12 16 10 21 8 16 3 14 8 12 Z" fill="var(--coral)" stroke="none" opacity=".8"/>
+            </svg>
+          </span>
+          <h3>画布摆卡</h3>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="21" cy="20" r="11"/>
+              <path d="m29 28 9 9"/>
+              <path d="M15 20h12M15 16h8M15 24h9" opacity=".55"/>
+              <path d="M39 7v6M36 10h6" stroke="var(--coral)" opacity=".8"/>
+            </svg>
+          </span>
+          <h3>先看候选</h3>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 19h16c4 0 6 3 7 7l1 6c.6 3.5-2 6-5 4.8l-5-2.3H18l-5 2.3C10 38 7 35.5 8 32l1-6c1-4 3-7 7-7Z"/>
+              <path d="M17 25v6M14 28h6"/>
+              <circle cx="31" cy="26" r="1.5" fill="currentColor" stroke="none"/>
+              <circle cx="35" cy="30" r="1.5" fill="currentColor" stroke="none"/>
+              <path d="M9 7v6M6 10h6" stroke="var(--coral)" opacity=".8"/>
+            </svg>
+          </span>
+          <h3>直接试玩</h3>
+        </li>
+      </ul>
+    </section>
+
+    <section class="download-bar glass rise-panel" aria-label="下载">
+      <a class="download-line" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener">
+        <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 20h14"/></svg>
+        <span class="download-text">下载 Windows 版</span>
+        <span class="download-os">Windows 10/11 x64</span>
+        <svg class="download-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+    </section>
+    </div>
+
+    <section class="act act-arrange" id="act-arrange" aria-labelledby="arrange-title">
+      <header class="act-head">
+        <h2 class="act-title" id="arrange-title" data-copy="arrange.title">先在画布上，把这一场摆清楚</h2>
+      </header>
+
+      <div class="stage stage-arrange" data-stage="arrange" aria-hidden="true">
+        <svg class="stage-art" viewBox="0 0 1280 800" role="presentation" focusable="false">
+          <g class="edge-layer">
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M288 250 C 308 232 327 210 350 190"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M650 205 C 680 255 705 315 735 360"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M300 577 C 338 490 350 375 392 280"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M610 549 C 695 530 790 507 845 482"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M190 459 C 280 505 360 565 443 625"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M912 607 C 790 540 690 480 622 282"/>
+            <path class="edge" pathLength="1" vector-effect="non-scaling-stroke" d="M1018 210 C 1000 250 980 285 960 318"/>
+            <text class="edge-label" x="345" y="538">同场</text>
+            <text class="edge-label" x="692" y="300">换景</text>
+          </g>
+
+          <g class="card card-role" transform="translate(78 185) rotate(-6)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="210" height="270">
+                <div class="app-card app-card--media app-card--role" xmlns="http://www.w3.org/1999/xhtml">
+                  <div class="app-media">
+                    <span class="app-media-kind">角色</span>
+                    <img src="assets/demo/witch.webp" alt="" width="760" height="766" draggable="false">
+                  </div>
+                  <div class="app-media-footer">
+                    <strong>魔女</strong>
+                    <span>立绘 · 紫发 · 左侧</span>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-scene" transform="translate(348 84) rotate(3)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="300" height="190">
+                <div class="app-card app-card--media app-card--scene" xmlns="http://www.w3.org/1999/xhtml">
+                  <div class="app-media">
+                    <span class="app-media-kind">场景</span>
+                    <img src="assets/demo/library_night.webp" alt="" width="800" height="450" draggable="false">
+                  </div>
+                  <div class="app-media-footer">
+                    <strong>月夜图书馆</strong>
+                    <span>library_night.webp · 背景</span>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-line" transform="translate(735 318) rotate(4)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="260" height="160">
+                <div class="app-card app-card--line" xmlns="http://www.w3.org/1999/xhtml">
+                  <header class="app-card-head">
+                    <span class="app-kind">
+                      <span class="app-kind-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"/></svg></span>
+                      台词
+                    </span>
+                  </header>
+                  <div class="app-card-body app-line-body">
+                    <span class="app-line-speaker">魔女</span>
+                    <p class="app-line-text">“等雨停了，我们一起走。”</p>
+                    <span class="app-line-note">第三幕 · 第 4 句</span>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-doc" transform="translate(1018 118) rotate(6)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="200" height="150">
+                <div class="app-card app-card--doc" xmlns="http://www.w3.org/1999/xhtml">
+                  <header class="app-card-head">
+                    <span class="app-kind">
+                      <span class="app-kind-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V9h5.5M8 13h8M8 17h5"/></svg></span>
+                      文档
+                    </span>
+                  </header>
+                  <div class="app-card-body app-doc-body">
+                    <strong class="app-card-title">雨夜的对白</strong>
+                    <p class="app-card-summary">她说，等这场雨停了，我们就一起走。</p>
+                    <ul class="app-card-tags">
+                      <li>雨夜</li>
+                      <li>道别</li>
+                    </ul>
+                    <span class="app-card-action">阅读文档<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-music" transform="translate(105 580) rotate(2)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="250" height="120">
+                <div class="app-card app-card--audio" xmlns="http://www.w3.org/1999/xhtml">
+                  <header class="app-card-head">
+                    <span class="app-kind">
+                      <span class="app-kind-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg></span>
+                      音乐
+                    </span>
+                  </header>
+                  <div class="app-card-body app-audio-body">
+                    <strong class="app-card-title app-audio-title">rain_loop.ogg</strong>
+                    <div class="app-audio-deck">
+                      <span class="app-audio-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 11 6-11 6Z"/></svg></span>
+                      <span class="app-audio-wave" aria-hidden="true"><svg viewBox="0 0 176 32" preserveAspectRatio="none"><path d="M1.2 8.5v15M5.2 6.0v20M9.2 3.5v25M13.2 4.5v23M17.2 5.0v22M21.2 5.0v22M25.2 4.0v24M29.2 4.5v23M33.2 4.0v24M37.2 6.5v19M41.2 8.0v16M45.2 11.5v9M49.2 12.0v8M53.2 13.5v5M57.2 13.0v6M61.2 10.5v11M65.2 9.5v13M69.2 8.5v15M73.2 7.5v17M77.2 7.5v17M81.2 8.0v16M85.2 8.0v16M89.2 7.5v17M93.2 6.0v20M97.2 4.0v24M101.2 2.5v27M105.2 1.0v30M109.2 1.5v29M113.2 3.5v25M117.2 6.5v19M121.2 8.0v16M125.2 9.5v13M129.2 9.0v14M133.2 9.5v13M137.2 9.5v13M141.2 10.0v12M145.2 10.0v12M149.2 11.5v9M153.2 12.5v7M157.2 12.0v8M161.2 11.5v9M165.2 11.0v10M169.2 7.5v17M173.2 5.5v21"/></svg></span>
+                      <span class="app-audio-time">0:00 / 0:11</span>
+                    </div>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-prompt" transform="translate(445 552) rotate(-2)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="300" height="170">
+                <div class="app-card app-card--prompt" xmlns="http://www.w3.org/1999/xhtml">
+                  <span class="app-prompt-quote" aria-hidden="true">“</span>
+                  <span class="app-prompt-edit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4L8 20H4v-4Z"/><path d="m12.5 7.5 4 4"/></svg></span>
+                  <p class="app-prompt-text">保留雨声；说完「一起走」再停半拍。</p>
+                  <span class="app-prompt-foot"></span>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="card card-effect" transform="translate(900 612) rotate(-3)">
+            <g class="card-inner">
+              <foreignObject x="0" y="0" width="240" height="130">
+                <div class="app-card app-card--effect" xmlns="http://www.w3.org/1999/xhtml">
+                  <header class="app-card-head">
+                    <span class="app-kind">
+                      <span class="app-kind-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 13.8 9h6.7l-5.4 4 2 6.5L12 16.2 6.9 19.5l2-6.5L3.5 9h6.7Z"/></svg></span>
+                      特效
+                    </span>
+                  </header>
+                  <div class="app-card-body app-effect-body">
+                    <div class="app-effect-row">
+                      <span class="app-effect-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 13.8 9h6.7l-5.4 4 2 6.5L12 16.2 6.9 19.5l2-6.5L3.5 9h6.7Z"/></svg></span>
+                      <span class="app-effect-copy">
+                        <strong>雨</strong>
+                        <small>持续舞台特效</small>
+                      </span>
+                    </div>
+                    <span class="app-select">雨<span class="app-select-chev" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          </g>
+
+          <g class="stage-tag" transform="translate(40 38)">
+            <rect width="104" height="30" rx="15" fill="#fffaf3" opacity=".7"/>
+            <circle cx="16" cy="15" r="3" fill="#d4888c"/>
+            <text class="stage-tag-text" x="28" y="19">这一场</text>
+          </g>
+        </svg>
+        <div class="stage-light" aria-hidden="true"></div>
+        <div class="stage-toolbar glass" aria-hidden="true">
+          <span class="stage-tool">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5 15.5 9l-4.6 1.6L8.6 15z"/></svg>
+          </span>
+          <span class="stage-tool">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V5.5a1.5 1.5 0 0 1 3 0V9m0-2.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V13c0 2.5-1.8 4.5-4.8 4.5-2.2 0-3.2-.7-4.4-2.4L5 12.5c-.7-1 .1-2.3 1.3-2.1L9 11"/></svg>
+          </span>
+          <span class="stage-tool">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
+          </span>
+          <span class="stage-tool-divider" aria-hidden="true"></span>
+          <span class="stage-zoom">100%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act-read" id="act-read" aria-labelledby="read-title">
+      <header class="act-head">
+        <h2 class="act-title" id="read-title" data-copy="read.title">AI 读完画布，<span class="keep">写成 WebGAL 剧本</span></h2>
+        <p class="act-lead" data-copy="read.lead">按顺序读完剧本、素材和提示词，先放进候选区给你试玩。</p>
+      </header>
+
+      <div class="reader rise" data-read>
+        <div class="reader-canvas glass">
+          <div class="reader-canvas-head">
+            <span class="reader-scan-tag">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13"/><path d="M3.5 10h13"/></svg>
+              AI 读画布
+            </span>
+            <span class="reader-count">5 张卡</span>
+          </div>
+
+          <div class="reader-board">
+            <span class="reader-beam" aria-hidden="true"></span>
+
+            <article class="read-card" data-source="doc">
+              <span class="read-kind">
+                <span class="read-kind-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V9h5.5M8 13h8M8 17h5"/></svg></span>
+                剧本
+              </span>
+              <span class="read-check" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>
+              </span>
+              <p class="read-title">第三幕 · 月夜图书馆</p>
+              <p class="read-copy">她说，等这场雨停，就一起走。</p>
+            </article>
+
+            <article class="read-card read-card-bg" data-source="bg">
+              <span class="read-kind">
+                <span class="read-kind-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="m4 15 4.5-3.5 3.5 3 3-2.5L20 15"/><circle cx="9" cy="10" r="1.2"/></svg></span>
+                背景
+              </span>
+              <span class="read-check" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>
+              </span>
+              <span class="read-thumb" aria-hidden="true">
+                <img src="assets/demo/library_night.webp" alt="" width="800" height="450" loading="lazy" decoding="async">
+              </span>
+              <p class="read-file">library_night.webp</p>
+            </article>
+
+            <article class="read-card" data-source="role">
+              <span class="read-kind">
+                <span class="read-kind-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/></svg></span>
+                角色
+              </span>
+              <span class="read-check" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>
+              </span>
+              <span class="read-portrait" aria-hidden="true">
+                <img src="assets/demo/witch.webp" alt="" width="760" height="766" loading="lazy" decoding="async">
+              </span>
+              <span class="read-role">
+                <span class="read-role-text"><strong>魔女</strong><small>立绘 · 紫发 · 左侧</small></span>
+              </span>
+            </article>
+
+            <article class="read-card" data-source="music">
+              <span class="read-kind">
+                <span class="read-kind-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/></svg></span>
+                音乐
+              </span>
+              <span class="read-check" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>
+              </span>
+              <span class="read-music">
+                <span class="app-audio-deck" aria-hidden="true">
+                  <span class="app-audio-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 11 6-11 6Z"/></svg></span>
+                  <span class="app-audio-wave"><svg viewBox="0 0 176 32" preserveAspectRatio="none"><path d="M1.2 8.5v15M5.2 6.0v20M9.2 3.5v25M13.2 4.5v23M17.2 5.0v22M21.2 5.0v22M25.2 4.0v24M29.2 4.5v23M33.2 4.0v24M37.2 6.5v19M41.2 8.0v16M45.2 11.5v9M49.2 12.0v8M53.2 13.5v5M57.2 13.0v6M61.2 10.5v11M65.2 9.5v13M69.2 8.5v15M73.2 7.5v17M77.2 7.5v17M81.2 8.0v16M85.2 8.0v16M89.2 7.5v17M93.2 6.0v20M97.2 4.0v24M101.2 2.5v27M105.2 1.0v30M109.2 1.5v29M113.2 3.5v25M117.2 6.5v19M121.2 8.0v16M125.2 9.5v13M129.2 9.0v14M133.2 9.5v13M137.2 9.5v13M141.2 10.0v12M145.2 10.0v12M149.2 11.5v9M153.2 12.5v7M157.2 12.0v8M161.2 11.5v9M165.2 11.0v10M169.2 7.5v17M173.2 5.5v21"/></svg></span>
+                  <span class="app-audio-time">0:11</span>
+                </span>
+                <span class="read-file">rain_loop.ogg</span>
+              </span>
+            </article>
+
+            <article class="read-card" data-source="prompt">
+              <span class="read-kind">
+                <span class="read-kind-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h10M5 17h7"/><path d="m16 15 3 3-3 3"/></svg></span>
+                提示词
+              </span>
+              <span class="read-check" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg>
+              </span>
+              <p class="read-copy">保留雨声；说完「一起走」再停半拍。</p>
+            </article>
+          </div>
+
+          <p class="reader-readout">
+            <span class="reader-readout-label">读到</span>
+            <span>文档 1</span><i aria-hidden="true"></i>
+            <span>素材 3</span><i aria-hidden="true"></i>
+            <span>提示 1</span>
+          </p>
+        </div>
+
+        <div class="reader-bridge" aria-hidden="true">
+          <svg viewBox="0 0 96 420" preserveAspectRatio="none" focusable="false">
+            <path class="reader-path" pathLength="1" vector-effect="non-scaling-stroke" d="M0 74 C 48 74 48 210 96 210"/>
+            <path class="reader-path" pathLength="1" vector-effect="non-scaling-stroke" d="M0 166 C 48 166 48 210 96 210"/>
+            <path class="reader-path" pathLength="1" vector-effect="non-scaling-stroke" d="M0 262 C 48 262 48 210 96 210"/>
+            <path class="reader-path" pathLength="1" vector-effect="non-scaling-stroke" d="M0 348 C 48 348 48 210 96 210"/>
+            <circle class="reader-token" cx="0" cy="74" r="2.6"/>
+            <circle class="reader-token" cx="0" cy="166" r="2.6"/>
+            <circle class="reader-token" cx="0" cy="262" r="2.6"/>
+            <circle class="reader-token" cx="0" cy="348" r="2.6"/>
+            <path class="reader-spark" d="M94 204 C 95 208 96 209 100 210 C 96 211 95 212 94 216 C 93 212 92 211 88 210 C 92 209 93 208 94 204 Z"/>
+          </svg>
+        </div>
+
+        <div class="reader-out glass">
+          <div class="reader-out-head">
+            <span class="reader-dot" aria-hidden="true"></span>
+            <span class="reader-file">scene-03.txt</span>
+            <span class="reader-engine">WebGAL</span>
+          </div>
+
+          <div class="reader-script" role="group" aria-label="AI 写出的 WebGAL 场景脚本">
+            <span class="script-line" data-source="bg"><span class="ln" aria-hidden="true">1</span><span class="cmd">changeBg</span>:<span class="arg">library_night.webp</span> -next;</span>
+            <span class="script-line" data-source="role"><span class="ln" aria-hidden="true">2</span><span class="cmd">changeFigure</span>:<span class="arg">witch_hero.webp</span> -left;</span>
+            <span class="script-line" data-source="music"><span class="ln" aria-hidden="true">3</span><span class="cmd">bgm</span>:<span class="arg">rain_loop.ogg</span> -volume=45;</span>
+            <span class="script-line" data-source="doc"><span class="ln" aria-hidden="true">4</span><span class="say">魔女</span>:<span class="arg">等这场雨停了，我们就一起走。</span>;</span>
+            <span class="script-line script-note" data-source="prompt"><span class="ln" aria-hidden="true">5</span><span class="note">; 说完「一起走」，停半拍再看向窗外</span></span>
+          </div>
+
+          <div class="webgal-frame" data-webgal-frame>
+            <span class="webgal-preview-tag">试玩预览</span>
+
+            <img class="webgal-art" src="assets/demo/webgal-preview.webp" alt="WebGAL 试玩预览：月夜图书馆中，魔女说，等雨停了，我们一起走。" width="1600" height="893" decoding="async">
+          </div>
+
+          <p class="reader-status">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="m5.3 8.2 1.9 1.9 3.6-4"/></svg>
+            <span data-copy="read.status">脚本校验通过 · 还在候选区</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-block" aria-labelledby="feature-index-title">
+      <header class="act-head feature-head rise">
+        <h2 class="act-title" id="feature-index-title">从摆好素材，到打开就能玩</h2>
+        <p class="act-lead">摆卡、出稿、试玩、改台词、打包导出，都在一个窗口里做完。</p>
+      </header>
+
+      <div class="feature-index glass reveal" id="feature-index" data-feature-index>
+
+      <svg class="fi-sprite" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="fi-i-grid" viewBox="0 0 24 24">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+            <path d="M17 14.2v5.6M14.2 17h5.6"/>
+          </symbol>
+          <symbol id="fi-i-spark" viewBox="0 0 24 24">
+            <path d="M12 3.6l1.6 4.9 4.9 1.6-4.9 1.6L12 16.6l-1.6-4.9L5.5 10l4.9-1.6z"/>
+            <path d="M18.4 16.6l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z"/>
+          </symbol>
+          <symbol id="fi-i-play" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8.4"/>
+            <path d="M10.2 8.9l4.7 3.1-4.7 3.1z" fill="currentColor" stroke="none"/>
+          </symbol>
+          <symbol id="fi-i-pencil" viewBox="0 0 24 24">
+            <path d="M4 20l4.4-1 10.2-10.2a2.1 2.1 0 0 0-3-3L5.4 16z"/>
+            <path d="M13 6l3 3"/>
+          </symbol>
+          <symbol id="fi-i-export" viewBox="0 0 24 24">
+            <path d="M4 15.5v2.6A1.9 1.9 0 0 0 5.9 20h12.2a1.9 1.9 0 0 0 1.9-1.9v-2.6"/>
+            <path d="M12 3.8v10.4"/>
+            <path d="m8 10.5 4 3.7 4-3.7"/>
+          </symbol>
+          <symbol id="fi-i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+          <symbol id="fi-i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+          <symbol id="fi-i-link" viewBox="0 0 24 24">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/>
+            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>
+          </symbol>
+          <symbol id="fi-i-tag" viewBox="0 0 24 24">
+            <path d="M4.5 11.8V5.5a1 1 0 0 1 1-1h6.3l7.7 7.7-6.8 6.8z"/>
+            <circle cx="8.8" cy="8.8" r="1.2"/>
+          </symbol>
+          <symbol id="fi-i-list" viewBox="0 0 24 24">
+            <path d="M9 6h11M9 12h11M9 18h11"/>
+            <circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>
+          </symbol>
+          <symbol id="fi-i-shield" viewBox="0 0 24 24">
+            <path d="M12 3.2l7 2.9v5.2c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V6.1z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </symbol>
+          <symbol id="fi-i-eye" viewBox="0 0 24 24">
+            <path d="M2.7 12S6.2 6.2 12 6.2 21.3 12 21.3 12 17.8 17.8 12 17.8 2.7 12 2.7 12z"/>
+            <circle cx="12" cy="12" r="2.6"/>
+          </symbol>
+          <symbol id="fi-i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.3L19 7"/></symbol>
+          <symbol id="fi-i-cursor" viewBox="0 0 24 24"><path d="M9 4v16M6 6h6M6 18h6"/></symbol>
+          <symbol id="fi-i-save" viewBox="0 0 24 24">
+            <path d="M12 4v10.5"/><path d="m7.8 10.6 4.2 4 4.2-4"/><path d="M4.5 19.5h15"/>
+          </symbol>
+          <symbol id="fi-i-package" viewBox="0 0 24 24">
+            <path d="M4 8.3 12 4l8 4.3v7.4L12 20l-8-4.3z"/>
+            <path d="M4 8.3l8 4.2 8-4.2M12 12.5V20"/>
+          </symbol>
+          <symbol id="fi-i-download" viewBox="0 0 24 24">
+            <path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M4 19h16"/>
+          </symbol>
+          <symbol id="fi-i-folder" viewBox="0 0 24 24">
+            <path d="M3.5 7h6l1.8 2h9.2v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>
+          </symbol>
+          <symbol id="fi-i-image" viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="14" rx="2"/>
+            <circle cx="8.5" cy="10" r="1.5"/>
+            <path d="m5 17 4.5-4 3 2.5 3-3L20 17"/>
+          </symbol>
+          <symbol id="fi-i-music" viewBox="0 0 24 24">
+            <path d="M9 18V6l10-2v12"/>
+            <circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>
+          </symbol>
+          <symbol id="fi-i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        </defs>
+      </svg>
+
+      <div class="fi-shell">
+        <div class="fi-tabs" role="tablist" aria-label="功能" aria-orientation="vertical">
+          <button class="fi-tab" id="fi-tab-canvas" type="button" role="tab" aria-selected="true" aria-controls="fi-panel-canvas" tabindex="0">
+            <span class="fi-tab-idx" aria-hidden="true">01</span>
+            <span class="fi-tab-icon" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-grid"></use></svg></span>
+            <span class="fi-tab-label">画布编排</span>
+            <span class="fi-tab-arrow" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-chevron"></use></svg></span>
+          </button>
+          <button class="fi-tab" id="fi-tab-generate" type="button" role="tab" aria-selected="false" aria-controls="fi-panel-generate" tabindex="-1">
+            <span class="fi-tab-idx" aria-hidden="true">02</span>
+            <span class="fi-tab-icon" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-spark"></use></svg></span>
+            <span class="fi-tab-label">生成候选</span>
+            <span class="fi-tab-arrow" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-chevron"></use></svg></span>
+          </button>
+          <button class="fi-tab" id="fi-tab-play" type="button" role="tab" aria-selected="false" aria-controls="fi-panel-play" tabindex="-1">
+            <span class="fi-tab-idx" aria-hidden="true">03</span>
+            <span class="fi-tab-icon" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-play"></use></svg></span>
+            <span class="fi-tab-label">试玩候选</span>
+            <span class="fi-tab-arrow" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-chevron"></use></svg></span>
+          </button>
+          <button class="fi-tab" id="fi-tab-edit" type="button" role="tab" aria-selected="false" aria-controls="fi-panel-edit" tabindex="-1">
+            <span class="fi-tab-idx" aria-hidden="true">04</span>
+            <span class="fi-tab-icon" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-pencil"></use></svg></span>
+            <span class="fi-tab-label">台词微调</span>
+            <span class="fi-tab-arrow" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-chevron"></use></svg></span>
+          </button>
+          <button class="fi-tab" id="fi-tab-export" type="button" role="tab" aria-selected="false" aria-controls="fi-panel-export" tabindex="-1">
+            <span class="fi-tab-idx" aria-hidden="true">05</span>
+            <span class="fi-tab-icon" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-export"></use></svg></span>
+            <span class="fi-tab-label">导出成品</span>
+            <span class="fi-tab-arrow" aria-hidden="true"><svg class="fi-icon"><use href="#fi-i-chevron"></use></svg></span>
+          </button>
+        </div>
+
+        <div class="fi-panels">
+          <div class="fi-panel is-active" id="fi-panel-canvas" role="tabpanel" aria-labelledby="fi-tab-canvas" tabindex="0">
+            <div class="fi-copy">
+              <h3>把相关素材<br>摆进同一张画布</h3>
+              <p>连线标出谁跟谁在一场，AI 才不会乱猜。</p>
+              <div class="fi-steps">
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-plus"></use></svg></span><span>拖入</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-link"></use></svg></span><span>连线</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-tag"></use></svg></span><span>命名</span></span>
+              </div>
+            </div>
+
+            <div class="fi-stage" aria-hidden="true">
+              <div class="fi-window fd-video-window">
+                <video class="fd-video" data-feature-video muted loop playsinline preload="none" poster="assets/demo/feature-01-canvas-poster.webp" width="1600" height="1200">
+                  <source src="assets/demo/feature-01-canvas.mp4" type="video/mp4">
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="fi-panel" id="fi-panel-generate" role="tabpanel" aria-labelledby="fi-tab-generate" tabindex="0" hidden>
+            <div class="fi-copy">
+              <h3>核对材料再出稿<br>先停在候选区</h3>
+              <p>不直接覆盖原文件，确认满意再写入。</p>
+              <div class="fi-steps">
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-list"></use></svg></span><span>摘要</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-spark"></use></svg></span><span>生成</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-shield"></use></svg></span><span>候选</span></span>
+              </div>
+            </div>
+
+            <div class="fi-stage" aria-hidden="true">
+              <div class="fi-window fd-video-window">
+                <video class="fd-video" data-feature-video muted loop playsinline preload="none" poster="assets/demo/feature-02-generate-poster.webp" width="1600" height="1200">
+                  <source src="assets/demo/feature-02-generate.mp4" type="video/mp4">
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="fi-panel" id="fi-panel-play" role="tabpanel" aria-labelledby="fi-tab-play" tabindex="0" hidden>
+            <div class="fi-copy">
+              <h3>跑一遍真实画面<br>再决定留不留</h3>
+              <p>直接进 WebGAL 试玩，只读预览不改原稿。</p>
+              <div class="fi-steps">
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-play"></use></svg></span><span>打开</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-eye"></use></svg></span><span>核对</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-check"></use></svg></span><span>决定</span></span>
+              </div>
+            </div>
+
+            <div class="fi-stage" aria-hidden="true">
+              <div class="fi-window fd-video-window">
+                <video class="fd-video" data-feature-video muted loop playsinline preload="none" poster="assets/demo/feature-03-play-poster.webp" width="1600" height="1200">
+                  <source src="assets/demo/feature-03-play.mp4" type="video/mp4">
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="fi-panel" id="fi-panel-edit" role="tabpanel" aria-labelledby="fi-tab-edit" tabindex="0" hidden>
+            <div class="fi-copy">
+              <h3>哪句不顺手<br>直接改哪句</h3>
+              <p>不用重头生成，选中台词改完保存就行。</p>
+              <div class="fi-steps">
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-cursor"></use></svg></span><span>选句</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-pencil"></use></svg></span><span>改写</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-save"></use></svg></span><span>保存</span></span>
+              </div>
+            </div>
+
+            <div class="fi-stage" aria-hidden="true">
+              <div class="fi-window fd-video-window">
+                <video class="fd-video" data-feature-video muted loop playsinline preload="none" poster="assets/demo/feature-04-edit-poster.webp" width="1600" height="1200">
+                  <source src="assets/demo/feature-04-edit.mp4" type="video/mp4">
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="fi-panel" id="fi-panel-export" role="tabpanel" aria-labelledby="fi-tab-export" tabindex="0" hidden>
+            <div class="fi-copy">
+              <h3>打成独立文件夹<br>发给别人就能玩</h3>
+              <p>自带 WebGAL 运行环境与素材，双击运行。</p>
+              <div class="fi-steps">
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-package"></use></svg></span><span>打包</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-download"></use></svg></span><span>导出</span></span>
+                <span class="fi-step"><span class="fi-step-icon"><svg class="fi-icon"><use href="#fi-i-folder"></use></svg></span><span>打开</span></span>
+              </div>
+            </div>
+
+            <div class="fi-stage fd-export" aria-hidden="true">
+              <div class="fi-window fd-export-window">
+                <figure class="fd-game">
+                  <div class="fd-game-bar">
+                    <span class="fd-dots"><i></i><i></i><i></i></span>
+                    <span class="fd-game-title">WebGAL · 月夜图书馆</span>
+                    <span class="fd-game-state"><i></i>已就绪</span>
+                  </div>
+                  <div class="fd-game-screen">
+                    <img src="assets/demo/webgal-product.webp" alt="" width="1400" height="781" loading="eager" decoding="async">
+                    <span class="fd-game-shine" aria-hidden="true"></span>
+                  </div>
+                </figure>
+
+                <svg class="fd-folder" viewBox="0 0 280 210" role="presentation" focusable="false">
+                  <defs>
+                    <linearGradient id="fdFolderBack" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ecd7b2"/>
+                      <stop offset="1" stop-color="#dcbf92"/>
+                    </linearGradient>
+                    <linearGradient id="fdFolderFront" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#f8ecd4"/>
+                      <stop offset="1" stop-color="#e7cea5"/>
+                    </linearGradient>
+                    <linearGradient id="fdFolderLip" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stop-color="#fff8ea"/>
+                      <stop offset=".55" stop-color="#f7e8cc"/>
+                      <stop offset="1" stop-color="#eedab6"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse class="fd-folder-shadow" cx="140" cy="199" rx="102" ry="9"/>
+                  <g class="fd-folder-back">
+                    <path d="M38 42h74q11 0 18 8l10 13h102q18 0 18 18v97q0 18-18 18H38q-18 0-18-18V60q0-18 18-18Z" fill="url(#fdFolderBack)"/>
+                    <path d="M38 42h74q11 0 18 8l10 13h102q18 0 18 18v10H20V60q0-18 18-18Z" fill="#f2e0bd"/>
+                  </g>
+                  <g class="fd-folder-paper">
+                    <rect x="46" y="54" width="188" height="112" rx="9" fill="#fffaf1"/>
+                    <rect x="60" y="72" width="118" height="5" rx="2.5" fill="#eadbc6"/>
+                    <rect x="60" y="86" width="152" height="4" rx="2" fill="#f0e4d2"/>
+                    <rect x="60" y="97" width="134" height="4" rx="2" fill="#f0e4d2"/>
+                    <rect x="60" y="108" width="96" height="4" rx="2" fill="#f0e4d2"/>
+                    <g fill="#d9bb84">
+                      <rect x="60" y="126" width="28" height="24" rx="4"/>
+                      <rect x="94" y="126" width="28" height="24" rx="4" opacity=".72"/>
+                      <rect x="128" y="126" width="28" height="24" rx="4" opacity=".46"/>
+                    </g>
+                  </g>
+                  <g class="fd-folder-front">
+                    <rect x="22" y="112" width="236" height="78" rx="12" fill="url(#fdFolderFront)"/>
+                    <path d="M34 112h212q12 0 12 12v7H22v-7q0-12 12-12Z" fill="url(#fdFolderLip)"/>
+                    <text x="140" y="150" text-anchor="middle" font-family="'Noto Serif SC',serif" font-size="18" letter-spacing="1.6" fill="#6b5384">月夜图书馆</text>
+                    <text x="140" y="168" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="10.5" letter-spacing="1" fill="#a58c6d">导出文件夹 · 12 个文件</text>
+                  </g>
+                </svg>
+
+                <div class="fd-exe">
+                  <span class="fd-exe-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V6a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M14 4.5V10h5.5"/><path d="m8 14 2 2 4-4"/></svg>
+                  </span>
+                  <span class="fd-exe-copy"><strong>WebGAL.exe</strong><small>双击运行</small></span>
+                </div>
+
+                <svg class="fd-link" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="fd-link-path" pathLength="1" d="M4 98 C 38 98 42 26 106 12"/>
+                  <path class="fd-link-comet" pathLength="1" d="M4 98 C 38 98 42 26 106 12"/>
+                  <path class="fd-link-head" d="m100 6 8 6-9 5"/>
+                </svg>
+
+                <span class="fd-note">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="m5.3 8.2 1.9 1.9 3.6-4"/></svg>
+                  自带运行环境
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="faq glass" id="faq" aria-labelledby="faq-title">
+      <div class="faq-intro rise">
+        <p class="section-kicker" aria-hidden="true">FAQ</p>
+        <h2 id="faq-title" data-copy="faq.title">常见问题</h2>
+        <p data-copy="faq.lead">先回答最常问的几件事，完整说明都在文档里。</p>
+        <a class="text-link" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/tree/main/docs" target="_blank" rel="noopener">全部问题 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="faq-list rise">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">
+            <span class="faq-index" aria-hidden="true">01</span>
+            <span data-copy="faq.q1">支持哪些系统？</span>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+            <div class="faq-a-inner">
+              <p data-copy="faq.a1">目前提供 Windows 10/11 x64 桌面版；其他系统还在评估，以文档更新为准。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+            <span class="faq-index" aria-hidden="true">02</span>
+            <span data-copy="faq.q2">需要自己准备模型吗？</span>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+            <div class="faq-a-inner">
+              <p data-copy="faq.a2">需要。在设置里填 OpenAI 兼容接口或 Anthropic 密钥，密钥只存在本机。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+            <span class="faq-index" aria-hidden="true">03</span>
+            <span data-copy="faq.q3">作品存在哪里？</span>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+            <div class="faq-a-inner">
+              <p data-copy="faq.a3">就存在你指定的本地文件夹里，不是存在云端账号下的副本。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
+            <span class="faq-index" aria-hidden="true">04</span>
+            <span data-copy="faq.q4">AI 会直接改我的作品吗？</span>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">
+            <div class="faq-a-inner">
+              <p data-copy="faq.a4">不会。生成的内容先停在候选区，你点接受才会写入文件，写入也会留存历史版本。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">
+            <span class="faq-index" aria-hidden="true">05</span>
+            <span data-copy="faq.q5">现在能做完一整部作品吗？</span>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">
+            <div class="faq-a-inner">
+              <p data-copy="faq.a5">现阶段以单个场景为制作单位，多场景串联和分支装配还在后面。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="download" aria-labelledby="cta-title">
+      <div class="cta-card glass reveal">
+        <p class="section-kicker" aria-hidden="true">下载</p>
+        <h2 id="cta-title" data-copy="cta.title">装好软件，先摆第一场。</h2>
+        <p class="cta-lead" data-copy="cta.lead">免费，也不用注册。打开本地目录就能开始。</p>
+        <a class="btn btn-primary btn-lg" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 20h14"/></svg>
+          </span>
+          下载 Windows 版
+        </a>
+        <p class="meta">免费 <span aria-hidden="true">·</span> 无需登录 <span aria-hidden="true">·</span> Windows 10/11 x64</p>
+        <a class="cta-docs" href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/tree/main/docs" target="_blank" rel="noopener">安装、模型与常见问题 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Galgasel Canvas 首页">
+          <span class="brand-mark"><img src="assets/brand/logo-mark-160.webp" alt="" width="32" height="32"></span>
+          <span class="brand-name">GALGASEL CANVAS</span>
+        </a>
+        <p class="footer-tagline" data-copy="footer.tagline">把 Galgame 摆在桌面上做。</p>
+        <p class="footer-note" data-copy="footer.official">官方安装包仅在 GitHub Releases 发布。</p>
+      </div>
+
+      <nav class="footer-links" aria-label="页脚导航">
+        <div class="footer-group">
+          <h3 data-copy="footer.product">产品</h3>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>更新日志</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/tree/main/docs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>文档</a>
+        </div>
+        <div class="footer-group">
+          <h3 data-copy="footer.resources">资源</h3>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/issues" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>问题反馈</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/blob/main/LICENSE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 8h12M8 8l-3 6h6L8 8Zm8 0-3 6h6l-3-6Z"/></svg>许可</a>
+        </div>
+        <div class="footer-group">
+          <h3 data-copy="footer.about">关于</h3>
+          <a href="https://github.com/OpenWebGAL/WebGAL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/></svg>WebGAL</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas/blob/main/opengalgame/resources/font-licenses/NOTICES.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 10 5h2l5 14M7.5 14h7"/></svg>字体许可</a>
+          <a href="https://github.com/xinmengqaq/Easel-GalGame-Canvas#致谢" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z"/></svg>致谢</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-legal">
+        <span>© <span data-year>2026</span> Galgasel Canvas</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Apache-2.0</span>
+        <span class="footer-sep footer-sep-engine" aria-hidden="true">·</span>
+        <span class="footer-engine">基于 WebGAL 引擎</span>
+      </p>
+      <a class="to-top" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-5 5m5-5 5 5"/></svg>回到顶部</a>
+    </div>
+  </footer>
+</body>
+</html>
