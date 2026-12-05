@@ -7,10 +7,18 @@ import {
 import { locateGuideAction } from '@presentation/features/beginner-guide/locateGuideAction'
 import { GUIDE_STEP_ID } from '@presentation/features/beginner-guide/guideSteps'
 
-afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks() })
+afterEach(() => {
+  document.body.replaceChildren()
+  vi.restoreAllMocks()
+})
 it('只标打开的工程表单；隐藏表单不能夺走首页入口标记', () => {
-  document.body.innerHTML = '<button data-guide-target="project-create"></button><dialog><input id="project-name"><button data-guide-target="project-submit"></button></dialog>'
-  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function(this: HTMLElement) { return (this.closest('dialog:not([open])') ? [] : [{}]) as unknown as DOMRectList })
+  document.body.innerHTML =
+    '<button data-guide-target="project-create"></button><dialog><input id="project-name"><button data-guide-target="project-submit"></button></dialog>'
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (
+    this: HTMLElement
+  ) {
+    return (this.closest('dialog:not([open])') ? [] : [{}]) as unknown as DOMRectList
+  })
   const state = createGuideState({ stepId: 'create-project' })
   const locate = () => locateGuideAction(state, null)[0]
   expect(locate()?.dataset.guideTarget).toBe('project-create')
@@ -112,4 +120,95 @@ it('第 7 步预览无对白时标真实返回控件；第 8 步预览交给返�
 
   const exportBuild = createGuideState({ stepId: GUIDE_STEP_ID.exportBuild })
   expect(locateGuideAction(exportBuild, null)).toEqual([])
+})
+
+it('第 1 步设置中心停在其他分区时先标「模型连接」标签', () => {
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (
+    this: HTMLElement
+  ) {
+    return [{}] as unknown as DOMRectList
+  })
+  document.body.innerHTML = [
+    '<dialog open>',
+    '  <div role="tablist">',
+    '    <button role="tab" data-guide-target="settings-tab-appearance">外观与舒适度</button>',
+    '    <button role="tab" data-guide-target="settings-tab-connection">模型连接</button>',
+    '  </div>',
+    '  <section id="settings-panel-appearance"></section>',
+    '  <button data-guide-target="model-test">测试连接</button>',
+    '  <button data-guide-target="model-save">保存</button>',
+    '</dialog>'
+  ].join('')
+  const state = createGuideState({ stepId: GUIDE_STEP_ID.configureModel })
+  expect(locateGuideAction(state, null)[0]?.dataset.guideTarget).toBe('settings-tab-connection')
+
+  const section = document.createElement('section')
+  section.id = 'settings-panel-connection'
+  section.innerHTML = [
+    '<input id="base-url">',
+    '<button id="model-id" role="combobox" data-placeholder="">选择模型</button>',
+    '<input id="api-key" data-saved="true">'
+  ].join('')
+  document.querySelector('dialog')!.append(section)
+  expect(locateGuideAction(state, null)[0]?.id).toBe('base-url')
+})
+
+it('第 1 步按真实控件推进：分区内字段、已选模型的 Select、保存与测试', () => {
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (
+    this: HTMLElement
+  ) {
+    return [{}] as unknown as DOMRectList
+  })
+  document.body.innerHTML = [
+    '<dialog open>',
+    '  <button role="tab" data-guide-target="settings-tab-connection">模型连接</button>',
+    '  <section id="settings-panel-connection">',
+    '    <input id="base-url" value="https://example.com/v1">',
+    '    <button id="model-id" role="combobox">demo-chat</button>',
+    '    <input id="api-key" data-saved="true">',
+    '  </section>',
+    '  <button data-guide-target="model-reload">重新读取</button>',
+    '  <button data-guide-target="model-test" disabled>测试连接</button>',
+    '  <button data-guide-target="model-save">保存</button>',
+    '</dialog>'
+  ].join('')
+  const state = createGuideState({ stepId: GUIDE_STEP_ID.configureModel })
+  // 模型已选中：空值判断不能把 Select 触发按钮当成未填，直接推进到保存。
+  expect(locateGuideAction(state, null)[0]?.dataset.guideTarget).toBe('model-save')
+
+  document.querySelector('#model-id')!.setAttribute('data-placeholder', '')
+  expect(locateGuideAction(state, null)[0]?.id).toBe('model-id')
+
+  document.querySelector('#model-id')!.removeAttribute('data-placeholder')
+  ;(document.querySelector('#base-url') as HTMLInputElement).value = ''
+  expect(locateGuideAction(state, null)[0]?.id).toBe('base-url')
+})
+
+it('第 1 步保存后优先标测试；读取失败时标真实「重新读取」', () => {
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (
+    this: HTMLElement
+  ) {
+    return [{}] as unknown as DOMRectList
+  })
+  document.body.innerHTML = [
+    '<dialog open>',
+    '  <button role="tab" data-guide-target="settings-tab-connection">模型连接</button>',
+    '  <section id="settings-panel-connection">',
+    '    <div role="alert"><button data-guide-target="model-reload">重新读取</button></div>',
+    '  </section>',
+    '  <button data-guide-target="model-test" disabled>测试连接</button>',
+    '  <button data-guide-target="model-save" disabled>保存</button>',
+    '</dialog>'
+  ].join('')
+  const saved = { ...createGuideState({ stepId: GUIDE_STEP_ID.configureModel }), milestoneIndex: 1 }
+  // 读取失败时页脚「测试连接」「保存」不可用，高亮必须落在可用的「重新读取」。
+  expect(locateGuideAction(saved, null)[0]?.dataset.guideTarget).toBe('model-reload')
+
+  document.querySelector('[data-guide-target="model-test"]')!.removeAttribute('disabled')
+  expect(locateGuideAction(saved, null)[0]?.dataset.guideTarget).toBe('model-test')
+
+  const initial = { ...saved, milestoneIndex: 0 }
+  document.querySelector('#settings-panel-connection')!.innerHTML =
+    '<button data-guide-target="model-reload">重新读取</button>'
+  expect(locateGuideAction(initial, null)[0]?.dataset.guideTarget).toBe('model-reload')
 })

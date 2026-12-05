@@ -12,7 +12,7 @@ import { ErrorCodes } from '@common/errors/ErrorCodes'
 import { errorFacts } from '@common/errors/errorFacts'
 import { ManageAppUpdate } from '@application/app-update/services/impl/ManageAppUpdate'
 import { didInstallAttemptFail } from '@domain/app-update/models/InstallAttempt'
-import { ElectronUpdaterGatewayImpl } from '@infrastructure/app-update/ElectronUpdaterGatewayImpl'
+import { createAppUpdateReleaseGateway } from '@infrastructure/app-update/AppUpdateGatewayAssembly'
 import { UserDataInstallAttemptGatewayImpl } from '@infrastructure/app-update/UserDataInstallAttemptGatewayImpl'
 import { AppUpdateController } from '@interfaces/app-update/ipc/AppUpdateController'
 import { registerAppUpdateIpc } from '@interfaces/app-update/ipc/registerAppUpdateIpc'
@@ -151,7 +151,7 @@ export async function createHomeBackend(options: {
     }
   })
   const exceptions = new IpcExceptionHandler(logger, new IpcErrorMapper())
-  const appUpdateRelease = new ElectronUpdaterGatewayImpl(logger)
+  const appUpdateRelease = createAppUpdateReleaseGateway(logger)
   const appUpdateInstallAttempts = new UserDataInstallAttemptGatewayImpl(
     join(app.getPath('userData'), 'app-update', 'install-attempt.json')
   )

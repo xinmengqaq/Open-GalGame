@@ -317,6 +317,7 @@ export function SettingsCenter({
                     tabRefs.current[section.id] = node
                   }}
                   id={`settings-tab-${section.id}`}
+                  data-guide-target={`settings-tab-${section.id}`}
                   type="button"
                   role="tab"
                   className={styles.tab}

@@ -2,7 +2,7 @@ name: release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
           cache-dependency-path: |
             opengalgame/package-lock.json
@@ -53,6 +53,25 @@ jobs:
 
       - name: Build Windows installer
         run: npx electron-builder --win --x64 --publish never
+
+      - name: Inject release notes into latest.yml
+        shell: bash
+        run: |
+          node -e "
+            const { readFileSync, writeFileSync } = require('fs')
+            const ymlPath = 'dist/latest.yml'
+            const notesPath = '../docs/更新日志.md'
+            const yml = readFileSync(ymlPath, 'utf8')
+            const notes = readFileSync(notesPath, 'utf8')
+            const manifest = JSON.stringify(notes)
+            if (!/^releaseNotes:/m.test(yml)) {
+              const patched = yml.replace(/^(files:)/m, 'releaseNotes: ' + manifest + '\n$1')
+              writeFileSync(ymlPath, patched, 'utf8')
+              console.log('releaseNotes injected: ' + notes.length + ' chars')
+            } else {
+              console.log('latest.yml already has releaseNotes; skipped')
+            }
+          "
 
       - name: Publish Windows installer
         shell: bash

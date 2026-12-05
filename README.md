@@ -11,7 +11,7 @@
 <p align="center">把心动写成可以选择的故事。</p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.1-7c5cff">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.2-7c5cff">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows-0078D4">
   <img alt="Electron" src="https://img.shields.io/badge/Electron-39-47848F?logo=electron&logoColor=white">
   <img alt="WebGAL" src="https://img.shields.io/badge/WebGAL-4.6.5-9b5de5">
@@ -95,7 +95,7 @@ flowchart TB
 
 ## 当前版本
 
-目前的 `0.3.1` 版本基于 Pi Agent Core 生成单场景，直接沿用你在设置中心里配好的模型，不用另外折腾账号；同时内置了八步新手引导、应用内更新和统一的外观与连接设置。具体的版本变化可以看[更新日志](docs/更新日志.md)。
+目前的 `0.3.2` 版本基于 Pi Agent Core 生成单场景，直接沿用你在设置中心里配好的模型，不用另外折腾账号；同时内置了八步新手引导、应用内更新和统一的外观与连接设置。具体的版本变化可以看[更新日志](docs/更新日志.md)。
 
 
 | 已经可用                                     | 尚未提供                       |

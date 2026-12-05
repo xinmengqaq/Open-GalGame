@@ -83,7 +83,7 @@ export function ConnectionSettingsSection({
       <div className={styles.statePanel} role="alert">
         <p className={styles.stateTitle}>连接设置无法读取</p>
         <p className={styles.stateText}>{flow.loadError}</p>
-        <Button variant="secondary" onClick={onReload}>
+        <Button variant="secondary" data-guide-target="model-reload" onClick={onReload}>
           重新读取
         </Button>
       </div>

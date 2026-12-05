@@ -5,7 +5,7 @@ directories:
 publish:
   provider: github
   owner: xinmengqaq
-  repo: Open-GalGame
+  repo: Easel-GalGame-Canvas
   releaseType: release
 files:
   - '!**/.vscode/*'

@@ -290,7 +290,7 @@ export class SceneCandidateToolbox {
       name: 'requestClarification',
       label: 'requestClarification',
       description:
-        '在尚无候选的首次生成前，请作者确认无法从已确认输入推导的创作决定。写 1 到 4 题，每题恰好三个选项；只问阻碍开始创作的问题，不要重复已确认的事实。只读，不写文件；本轮只能提问一次，提问后立即结束，与 writeCandidate 互斥。',
+        '在尚无候选的首次生成前，就影响整篇走向、两难且无法从已确认输入推导的创作方向提问。写 1 到 4 题，每题恰好三个选项；只问围绕本场景创作的问题，简单取舍自行权衡，不要重复已确认的事实。只读，不写文件；本轮只能提问一次，提问后立即结束，与 writeCandidate 互斥。',
       parameters: {
         type: 'object',
         properties: {

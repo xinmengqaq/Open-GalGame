@@ -1,19 +1,30 @@
 const { test, expect } = require('@playwright/test')
 const path = require('node:path')
 
-const { seedGuidePreference } = require('./support/guide-preference.cjs')
+const { seedGuidePreference, seedGuideReading } = require('./support/guide-preference.cjs')
 const {
   openConnectionSettings,
   openSettings,
   selectSettingsSection,
   settingsEntry,
-  APPEARANCE_SECTION
+  APPEARANCE_SECTION,
+  CONNECTION_SECTION
 } = require('./support/settings-center.cjs')
 
 const fixtures = path.join(__dirname, 'fixtures')
 const importOk = path.join(fixtures, 'import-ok')
 const importFail = path.join(fixtures, 'import-fail')
 const createOk = path.join(fixtures, 'import-ok')
+const guideEvidence = path.join(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  'harness',
+  'handoffs',
+  'evidence',
+  '2026-12-05-guide-highlight-fix'
+)
 
 async function openHome(page) {
   await seedGuidePreference(page)
@@ -258,4 +269,116 @@ test('1280 入口不被裁切', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await openHome(page)
   await expect(page.getByRole('button', { name: /导入项目/ })).toBeInViewport()
+})
+
+/** 教程第 1 步真实入口：恢复阅读偏好 → 打开设置 → 按控件推进高亮。 */
+async function openGuideStepOne(page) {
+  await seedGuideReading(page, 'configure-model')
+  await page.goto('/')
+  const panel = page.locator('[data-guide-overlay="expanded"]')
+  await expect(panel).toBeVisible({ timeout: 10000 })
+  await expect(panel).toHaveAttribute('aria-label', /第 1 步「配置一个模型」/)
+  return panel
+}
+
+async function guideMarkedTarget(page) {
+  return page.evaluate(() => {
+    const marked = document.querySelector('[data-guide-current]')
+    return marked instanceof HTMLElement
+      ? (marked.dataset.guideTarget ?? marked.id ?? marked.tagName)
+      : null
+  })
+}
+
+/** 教程面板默认停在右下角，会压住设置中心页脚；按用户可用的「收起教程」让开。 */
+async function collapseGuidePanel(page) {
+  await page.getByRole('button', { name: '收起教程' }).click()
+  await expect(page.locator('[data-guide-overlay="collapsed"]')).toBeVisible()
+}
+
+test('教程第 1 步分区不对时先高亮模型连接标签，切回后落到真实控件', async ({ page }) => {
+  await openGuideStepOne(page)
+  await expect(page.locator('[data-guide-target="model-open"]')).toHaveAttribute(
+    'data-guide-current',
+    ''
+  )
+  await page.locator('[data-guide-target="model-open"]').click()
+  const settings = page.getByRole('dialog', { name: '设置' })
+  await expect(settings).toBeVisible()
+  // 未配置模型时设置中心默认停在模型连接：高亮落在分区内第一个空字段。
+  await expect(settings.getByRole('tab', { name: CONNECTION_SECTION })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  await expect.poll(() => guideMarkedTarget(page)).toBe('base-url')
+
+  await selectSettingsSection(page, APPEARANCE_SECTION)
+  await expect.poll(() => guideMarkedTarget(page)).toBe('settings-tab-connection')
+
+  await selectSettingsSection(page, CONNECTION_SECTION)
+  await expect.poll(() => guideMarkedTarget(page)).toBe('base-url')
+})
+
+test('教程第 1 步拉取列表后按真实字段推进，选中模型后推进到保存', async ({ page }) => {
+  await openGuideStepOne(page)
+  await page.locator('[data-guide-target="model-open"]').click()
+  const settings = page.getByRole('dialog', { name: '设置' })
+  await expect(settings).toBeVisible()
+  await page.locator('#base-url').fill('http://127.0.0.1:8080/v1')
+  await expect.poll(() => guideMarkedTarget(page)).toBe('model-id')
+  await page.locator('#api-key').fill('sk-demo')
+  // 拉取模型列表后 #model-id 变成 Radix Select 触发按钮，没有 value 属性；
+  // 空值由 data-placeholder 标出，高亮仍停在模型，不能误判为已填而跳到保存。
+  await page.getByRole('button', { name: '拉取列表' }).click()
+  await expect(page.locator('#model-id')).toHaveAttribute('role', 'combobox')
+  await expect(page.locator('#model-id')).toHaveAttribute('data-placeholder', '')
+  await expect.poll(() => guideMarkedTarget(page)).toBe('model-id')
+
+  await page.locator('#model-id').click()
+  await page.getByRole('option', { name: 'demo-chat', exact: true }).click()
+  await expect(page.locator('#model-id')).toHaveText('demo-chat')
+  // 模型已选中：Select 不再带 data-placeholder，高亮推进到保存。
+  await expect(page.locator('#model-id')).not.toHaveAttribute('data-placeholder', '')
+  await expect.poll(() => guideMarkedTarget(page)).toBe('model-save')
+
+  await collapseGuidePanel(page)
+  await page.locator('[data-guide-target="model-save"]').click()
+  await expect(
+    page.locator('[data-sonner-toast][data-type="success"]', { hasText: '设置已保存' })
+  ).toBeVisible()
+  await expect.poll(() => guideMarkedTarget(page)).toBe('model-test')
+  await expect(settings).toBeVisible()
+})
+
+test('教程第 1 步保存并测试通过后进入第 2 步并高亮新建入口', async ({ page }) => {
+  await openGuideStepOne(page)
+  await page.locator('[data-guide-target="model-open"]').click()
+  const settings = page.getByRole('dialog', { name: '设置' })
+  await expect(settings).toBeVisible()
+  await page.locator('#base-url').fill('http://127.0.0.1:8080/v1')
+  await page.locator('#model-id').fill('demo-chat')
+  await page.locator('#api-key').fill('sk-demo')
+  await collapseGuidePanel(page)
+  await page.locator('[data-guide-target="model-save"]').click()
+  await expect(page.locator('[data-guide-target="model-test"]')).toHaveAttribute(
+    'data-guide-current',
+    ''
+  )
+  await page.locator('[data-guide-target="model-test"]').click()
+  // 收起态步骤签不参与页面目标标记；用折叠 pill 的读屏名确认已进第 2 步。
+  await expect(page.locator('[data-guide-overlay="collapsed"]')).toHaveAttribute(
+    'aria-label',
+    /第 2 步，共 8 步/
+  )
+  await settings.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(settings).toBeHidden()
+  await page.getByRole('button', { name: /展开教程，第 2 步/ }).click()
+  await expect(page.locator('[data-guide-overlay="expanded"]')).toHaveAttribute(
+    'aria-label',
+    /第 2 步「创建工程项目」/
+  )
+  await expect(page.locator('[data-guide-target="project-create"]')).toHaveAttribute(
+    'data-guide-current',
+    ''
+  )
 })

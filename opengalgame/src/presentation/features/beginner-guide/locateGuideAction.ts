@@ -26,10 +26,17 @@ export function locateGuideAction(
     return []
   }
   const target = (key: string) => '[data-guide-target="' + key + '"]'
-  const field = (selector: string) => first(selector)[0] as HTMLInputElement | undefined
+  const field = (selector: string) => first(selector)[0]
   const empty = (selector: string) => {
     const el = field(selector)
-    return el !== undefined && !el.value?.trim()
+    if (el === undefined) return false
+    // Radix Select 触发按钮没有 value：空值由 data-placeholder 标出，选中后才有可见文本。
+    if (el.dataset.placeholder !== undefined) return true
+    const text =
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+        ? el.value
+        : (el.textContent ?? '')
+    return text.trim() === ''
   }
   const index = state.milestoneIndex
   const card = (id: string) => '.react-flow__node[data-id="' + CSS.escape(id) + '"]'
@@ -49,15 +56,22 @@ export function locateGuideAction(
   const more = '[aria-label="更多全局动作"]'
   if (state.prompt.confirmLabel) return first(target('guide-confirm'))
   switch (state.stepId) {
-    case GUIDE_STEP_ID.configureModel:
+    case GUIDE_STEP_ID.configureModel: {
+      // 设置中心只渲染当前分区：分区不对时先指向「模型连接」标签，再定位分区里的控件。
+      const inConnectionSection = all('#settings-panel-connection').length > 0
+      if (!inConnectionSection) {
+        const connectionTab = first(target('settings-tab-connection'))
+        if (connectionTab.length > 0) return connectionTab
+      }
       if (index) return first(target('model-test'), target('model-reload'), target('model-open'))
       if (empty('#base-url')) return first('#base-url')
       if (empty('#model-id')) return first('#model-id')
       if (empty('#api-key') && field('#api-key')?.dataset.saved !== 'true') return first('#api-key')
       return [
-        ...first(target('model-save'), target('model-open')),
+        ...first(target('model-save'), target('model-reload'), target('model-open')),
         ...first(target('guide-skip-model'))
       ]
+    }
     case GUIDE_STEP_ID.createProject:
       if (index) {
         return state.createdProjectId

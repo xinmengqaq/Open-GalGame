@@ -40,7 +40,7 @@ export function runStateBlock(context: unknown): string {
         ? '本轮尚未写入：先改写候选，写完后再结束本轮'
         : repair
           ? '先读取源候选，再作最小修改；改完即结束本轮或调用 reportBlocked；不要再请求提问'
-          : '写出候选；需要用户决定时调用 requestClarification，无法继续时调用 reportBlocked'
+          : '写出候选；影响整篇走向的两难用 requestClarification，无法继续时调用 reportBlocked'
   const emptyCandidateText = repair ? '源候选可读（修复起点）' : '未写出'
   const render = (paths: string, withReads: boolean): string =>
     [

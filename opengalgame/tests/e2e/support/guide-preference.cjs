@@ -36,8 +36,33 @@ async function seedGuidePreference(page) {
   )
 }
 
+/**
+ * 预置「正在跟做某一步」的偏好，从真实入口恢复教程浮窗和该步高亮。
+ * 步骤 id 必须与 guideSteps.ts 一致；只影响本机偏好，不进项目数据。
+ */
+async function seedGuideReading(page, stepId) {
+  await page.addInitScript(
+    (preference) => {
+      try {
+        window.localStorage.setItem(preference.key, JSON.stringify(preference.value))
+      } catch {
+        // 存储不可用时教程不会恢复，用例失败时会直接暴露。
+      }
+    },
+    {
+      key: GUIDE_PREFERENCES_KEY,
+      value: {
+        ...HANDLED_PREFERENCE,
+        tutorialModeActive: true,
+        lastStepId: stepId
+      }
+    }
+  )
+}
+
 module.exports = {
   GUIDE_PREFERENCES_KEY,
   GUIDE_PREFERENCES_VERSION,
-  seedGuidePreference
+  seedGuidePreference,
+  seedGuideReading
 }

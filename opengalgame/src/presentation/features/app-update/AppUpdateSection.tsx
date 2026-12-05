@@ -8,7 +8,7 @@ import styles from './AppUpdateSection.module.css'
 import { useAppUpdateMotion } from './useAppUpdateMotion'
 import type { AppUpdateFlow } from './useAppUpdate'
 
-const MANUAL_DOWNLOAD_URL = 'https://github.com/xinmengqaq/Open-GalGame/releases/latest'
+const MANUAL_DOWNLOAD_URL = 'https://github.com/xinmengqaq/Easel-GalGame-Canvas/releases/latest'
 
 type DialKind =
   | 'loading'
